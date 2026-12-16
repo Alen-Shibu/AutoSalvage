@@ -1,3 +1,23 @@
 package com.autosalvage.repository;
-import com.autosalvage.entity.InspectionBooking;import org.springframework.data.jpa.repository.JpaRepository;import java.time.LocalDate;import java.util.*;
-public interface InspectionBookingRepository extends JpaRepository<InspectionBooking,Long>{boolean existsByCarIdAndInspectionDateAndTimeSlotAndStatusNot(Long carId,LocalDate date,String slot,InspectionBooking.Status status);List<InspectionBooking> findByBuyerId(Long id);List<InspectionBooking> findByCarSellerId(Long id);List<InspectionBooking> findByCarIdAndStatusNot(Long id,InspectionBooking.Status status);}
+
+import com.autosalvage.entity.InspectionBooking;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public interface InspectionBookingRepository extends JpaRepository<InspectionBooking, Long> {
+    boolean existsByCarIdAndInspectionDateAndTimeSlotAndStatusNot(
+            Long carId,
+            LocalDate inspectionDate,
+            String timeSlot,
+            InspectionBooking.Status excludedStatus);
+
+    List<InspectionBooking> findByBuyerId(Long buyerId);
+
+    List<InspectionBooking> findByCarSellerId(Long sellerId);
+
+    List<InspectionBooking> findByCarIdAndStatusNot(
+            Long carId,
+            InspectionBooking.Status excludedStatus);
+}
