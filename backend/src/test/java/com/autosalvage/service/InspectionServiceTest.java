@@ -1,0 +1,8 @@
+package com.autosalvage.service;
+import com.autosalvage.entity.*;import com.autosalvage.repository.*;import org.junit.jupiter.api.*;import org.junit.jupiter.api.extension.ExtendWith;import org.mockito.*;import org.mockito.junit.jupiter.MockitoExtension;import java.time.LocalDate;import java.util.Optional;import static org.junit.jupiter.api.Assertions.*;import static org.mockito.Mockito.*;
+import org.springframework.test.util.ReflectionTestUtils;
+@ExtendWith(MockitoExtension.class) class InspectionServiceTest{
+ @Mock InspectionBookingRepository bookings;@Mock CarRepository cars;@Mock UserRepository users;@InjectMocks InspectionService service;
+ @Test void sellerCannotBookOwnCar(){User seller=new User("Sam","sam@example.com","hash");ReflectionTestUtils.setField(seller,"id",1L);Car car=new Car("Civic","Honda",2020,10000,"Petrol","Manual",5000,"Kochi","Clean","",seller);when(cars.findById(1L)).thenReturn(Optional.of(car));assertThrows(SecurityException.class,()->service.book(1L,1L,LocalDate.now().plusDays(1),"09:00"));verify(bookings,never()).save(any());}
+ @Test void rejectsAnAlreadyBookedActiveSlot(){User seller=new User("Sam","sam@example.com","hash"),buyer=new User("Lee","lee@example.com","hash");Car car=new Car("Civic","Honda",2020,10000,"Petrol","Manual",5000,"Kochi","Clean","",seller);when(cars.findById(1L)).thenReturn(Optional.of(car));when(bookings.existsByCarIdAndInspectionDateAndTimeSlotAndStatusNot(1L,LocalDate.now().plusDays(1),"09:00",InspectionBooking.Status.CANCELLED)).thenReturn(true);assertThrows(IllegalStateException.class,()->service.book(1L,2L,LocalDate.now().plusDays(1),"09:00"));verify(bookings,never()).save(any());}
+}

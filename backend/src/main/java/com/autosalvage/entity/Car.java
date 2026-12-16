@@ -4,10 +4,12 @@ import jakarta.persistence.*;
 public class Car {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
  @Column(nullable=false) private String title,brand;
- private int year;
+ @Column(name="model_year") private int year;
  private long price;
- private String fuelType,transmission,location,description,imageUrl;
- private int kilometersDriven;
+ @Column(name="fuel_type") private String fuelType;
+ private String transmission,location,description;
+ @Column(name="image_url") private String imageUrl;
+ @Column(name="kilometers_driven") private int kilometersDriven;
  @Enumerated(EnumType.STRING) private Status status=Status.AVAILABLE;
  private boolean archived=false;
  @ManyToOne(optional=false) private User seller;

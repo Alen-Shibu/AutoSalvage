@@ -6,6 +6,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -15,8 +16,8 @@ import java.util.List;
 public class SecurityConfig {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
     @Bean SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http.cors(cors -> {}).csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/login", "/api/auth/register"))
-            .authorizeHttpRequests(auth -> auth.requestMatchers("/api/cars/**", "/api/auth/**").permitAll().anyRequest().authenticated())
+        return http.cors(cors -> {}).csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
+            .authorizeHttpRequests(auth -> auth.requestMatchers("/api/cars").permitAll().requestMatchers("/api/cars/*").permitAll().requestMatchers("/api/auth/**", "/api/csrf", "/api/inspections/slots").permitAll().anyRequest().authenticated())
             .formLogin(login -> login.disable()).httpBasic(basic -> basic.disable()).build();
     }
     @Bean CorsConfigurationSource corsConfigurationSource() {
