@@ -10,7 +10,7 @@ AutoSalvage is a small Kerala used-car marketplace where buyers can browse listi
 
 ## Features
 
-- Browse available cars and search by model, brand, or location.
+- Browse available cars and search by model, brand, or location. Filter by fuel type, transmission, price, and sort by price.
 - Register and sign in using a server session; passwords use BCrypt.
 - Create, update, archive, and mark your own cars sold.
 - Request inspections using a fixed list of times. Past dates, seller self-bookings, unavailable cars, and already-booked slots are rejected.
