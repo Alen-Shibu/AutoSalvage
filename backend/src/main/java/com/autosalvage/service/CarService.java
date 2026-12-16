@@ -1,10 +1,13 @@
 package com.autosalvage.service;
 import com.autosalvage.entity.*;import com.autosalvage.repository.*;import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;import java.util.List;
 import com.autosalvage.dto.CarRequest;
+import org.springframework.data.domain.Sort;
 @Service public class CarService{
  private final CarRepository cars;private final UserRepository users;
  public CarService(CarRepository cars,UserRepository users){this.cars=cars;this.users=users;}
  public List<Car> available(){return cars.findByArchivedFalseAndStatus(Car.Status.AVAILABLE);}
+ public List<Car> search(String term,String fuel,String transmission,Long minPrice,Long maxPrice,String sort){Sort ordering=switch(sort==null?"":sort){case "price-asc"->Sort.by("price").ascending();case "price-desc"->Sort.by("price").descending();default->Sort.by("id").descending();};return cars.search(blankToNull(term),blankToNull(fuel),blankToNull(transmission),minPrice,maxPrice,Car.Status.AVAILABLE,ordering);}
+ private String blankToNull(String value){return value==null||value.isBlank()?null:value.trim();}
  public Car get(Long id){return cars.findById(id).filter(c->!c.isArchived()).orElseThrow(()->new IllegalArgumentException("Car not found"));}
  public List<Car> mine(Long sellerId){return cars.findBySellerIdAndArchivedFalse(sellerId);}
  public Car create(CarRequest data,Long sellerId){Car car=new Car(data.title(),data.brand(),data.year(),data.price(),data.fuelType(),data.transmission(),data.kilometersDriven(),data.location(),data.description(),data.imageUrl(),users.findById(sellerId).orElseThrow());return cars.save(car);}
