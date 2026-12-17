@@ -249,6 +249,7 @@ footer small {
   margin: 28px 0;
 }
 .form-page input,
+.form-page select,
 .form-page textarea,
 .detail input,
 .detail select {

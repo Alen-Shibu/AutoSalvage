@@ -49,7 +49,9 @@ DB_PASSWORD=your-local-password
 
 Start the backend from `backend` with `mvn spring-boot:run`. Start the frontend from `frontend` with `npm install` then `npm run dev`. Vite proxies `/api` to `http://localhost:8080`, so the browser uses same-origin session cookies and CSRF tokens.
 
-On an empty database, three sample cars are added with a demo seller account: `seller@autosalvage.in` / `DriveSafe123`. Change or remove this development credential before using the app outside a local demo.
+On an empty database, four sample cars are added with a demo seller account: `seller@autosalvage.in` / `DriveSafe123`. The catalog uses photos that match the listed vehicle types. Change or remove this development credential before using the app outside a local demo.
+
+To clear a development database and create the fresh demo data, set `APP_RESET_ALL_DATA=true` before starting the backend. In PowerShell, run `$env:APP_RESET_ALL_DATA = "true"` and then `mvn spring-boot:run`. After startup has completed, stop the app with Ctrl+C and run `Remove-Item Env:APP_RESET_ALL_DATA`. The reset clears bookings, cars, and users before recreating the demo seller and cars. Do not use it with data you need to keep.
 
 ## Database
 
