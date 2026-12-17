@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "./api";
 function Header() {
   return (
@@ -10,6 +10,7 @@ function Header() {
       <nav>
         <Link to="/">Browse cars</Link>
         <Link to="/dashboard">My dashboard</Link>
+        <Link to="/login">Sign in</Link>
       </nav>
       <Link className="sell" to="/sell">
         Sell your car
@@ -177,8 +178,9 @@ function Marketplace() {
   );
 }
 function AuthPage() {
-  const [register, setRegister] = useState(location.pathname === "/register"),
-    [error, setError] = useState(""),
+  const { pathname } = useLocation();
+  const register = pathname === "/register";
+  const [error, setError] = useState(""),
     navigate = useNavigate();
   async function submit(e) {
     e.preventDefault();
@@ -214,9 +216,9 @@ function AuthPage() {
       </form>
       <p>
         {register ? "Already have an account?" : "New to AutoSalvage?"}{" "}
-        <button className="link-button" onClick={() => setRegister(!register)}>
+        <Link className="link-button" to={register ? "/login" : "/register"}>
           {register ? "Sign in" : "Create account"}
-        </button>
+        </Link>
       </p>
     </main>
   );
@@ -257,7 +259,39 @@ function ListingForm() {
         ].map(([name, label]) => (
           <label key={name}>
             {label}
-            <input name={name} required={name !== "imageUrl"} />
+            {name === "fuelType" ? (
+              <select name={name} required defaultValue="">
+                <option value="" disabled>
+                  Choose fuel type
+                </option>
+                {["Petrol", "Diesel", "Electric", "Hybrid"].map((fuel) => (
+                  <option key={fuel}>{fuel}</option>
+                ))}
+              </select>
+            ) : name === "transmission" ? (
+              <select name={name} required defaultValue="">
+                <option value="" disabled>
+                  Choose transmission
+                </option>
+                {["Manual", "Automatic"].map((type) => (
+                  <option key={type}>{type}</option>
+                ))}
+              </select>
+            ) : (
+              <input
+                name={name}
+                type={
+                  name === "imageUrl"
+                    ? "url"
+                    : ["year", "price", "kilometersDriven"].includes(name)
+                      ? "number"
+                      : "text"
+                }
+                min={name === "year" ? 1950 : name === "price" ? 1 : 0}
+                max={name === "year" ? new Date().getFullYear() + 1 : undefined}
+                required={name !== "imageUrl"}
+              />
+            )}
           </label>
         ))}
         <label className="full">
@@ -274,11 +308,17 @@ function CarDetail() {
   const { id } = useParams(),
     [car, setCar] = useState(null),
     [error, setError] = useState(""),
+    [loadError, setLoadError] = useState(""),
     [slots, setSlots] = useState([]),
     [date, setDate] = useState(""),
     [slot, setSlot] = useState("");
   useEffect(() => {
-    api.get(`/cars/${id}`).then((r) => setCar(r.data));
+    setCar(null);
+    setLoadError("");
+    api
+      .get(`/cars/${id}`)
+      .then((r) => setCar(r.data))
+      .catch(() => setLoadError("We couldn't find that car listing."));
     api
       .get("/inspections/slots")
       .then((r) => setSlots(r.data))
@@ -297,6 +337,14 @@ function CarDetail() {
         e.response?.data?.error || "Please sign in to request an inspection.",
       );
     }
+  }
+  if (loadError) {
+    return (
+      <main className="form-page">
+        <p>{loadError}</p>
+        <Link to="/">Return to the marketplace</Link>
+      </main>
+    );
   }
   if (!car)
     return (
@@ -458,10 +506,11 @@ function BookingRows({ items, seller, act }) {
   );
 }
 export default function App() {
+  const location = useLocation();
   useEffect(() => {
     api.get("/csrf").catch(() => {});
   }, []);
-  let page = location.pathname;
+  const page = location.pathname;
   return (
     <>
       <Header />

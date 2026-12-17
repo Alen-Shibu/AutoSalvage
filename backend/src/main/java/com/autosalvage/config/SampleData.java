@@ -3,12 +3,14 @@ package com.autosalvage.config;
 import com.autosalvage.entity.Car;
 import com.autosalvage.entity.User;
 import com.autosalvage.repository.CarRepository;
+import com.autosalvage.repository.InspectionBookingRepository;
 import com.autosalvage.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 public class SampleData {
@@ -17,8 +19,15 @@ public class SampleData {
     CommandLineRunner addSampleCars(
             UserRepository users,
             CarRepository cars,
-            PasswordEncoder passwordEncoder) {
+            InspectionBookingRepository bookings,
+            PasswordEncoder passwordEncoder,
+            @Value("${app.reset-all-data:false}") boolean resetAllData) {
         return args -> {
+            if (resetAllData) {
+                bookings.deleteAllInBatch();
+                cars.deleteAllInBatch();
+                users.deleteAllInBatch();
+            }
             if (cars.count() > 0) {
                 return;
             }
@@ -30,19 +39,24 @@ public class SampleData {
                             passwordEncoder.encode("DriveSafe123"))));
 
             cars.save(new Car(
-                    "City ZX", "Honda", 2019, 850000, "Petrol", "Manual", 42000,
-                    "Kochi", "Reliable sedan with service records and a clean interior.",
-                    "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1000&q=80",
+                    "Yaris G", "Toyota", 2021, 875000, "Petrol", "Automatic", 28500,
+                    "Kochi", "Neat, fuel-efficient hatchback with a reverse camera and service records.",
+                    "https://images.unsplash.com/photo-1749058983469-11eaef8d7bc5?auto=format&fit=crop&w=1200&q=80",
                     demoSeller));
             cars.save(new Car(
-                    "Creta SX", "Hyundai", 2021, 1390000, "Diesel", "Automatic", 31000,
-                    "Thrissur", "One owner, regularly maintained, and ready for a test drive.",
-                    "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1000&q=80",
+                    "Camry Hybrid", "Toyota", 2020, 2390000, "Hybrid", "Automatic", 36500,
+                    "Thrissur", "Comfortable hybrid sedan with a clean cabin and full service history.",
+                    "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1200&q=80",
                     demoSeller));
             cars.save(new Car(
-                    "Nexon EV XZ+", "Tata", 2022, 1240000, "Electric", "Automatic", 18000,
-                    "Kozhikode", "Electric SUV with home charger and remaining battery warranty.",
-                    "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1000&q=80",
+                    "Ioniq 5", "Hyundai", 2023, 4250000, "Electric", "Automatic", 14500,
+                    "Kozhikode", "Modern electric SUV with a spacious interior and low kilometres.",
+                    "https://images.unsplash.com/photo-1770287872488-bda1592dcf5e?auto=format&fit=crop&w=1200&q=80",
+                    demoSeller));
+            cars.save(new Car(
+                    "EV4", "Kia", 2024, 3190000, "Electric", "Automatic", 8200,
+                    "Kochi", "Low-kilometre electric car with a clean body and quick charging.",
+                    "https://images.unsplash.com/photo-1772683835915-5ed90f325f55?auto=format&fit=crop&w=1200&q=80",
                     demoSeller));
         };
     }
